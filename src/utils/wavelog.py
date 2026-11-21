@@ -106,7 +106,7 @@ def send_radio(url: str, api_key: str, freq_hz: str, mode: str):
         endpoint = _endpoint(url, WL_API_RIG)
 
         response = http.post(
-            endpoint, json=radio_payload, headers=headers)
+            endpoint, json=radio_payload, headers=headers, timeout=10)
 
         # Check if the request was successful
         if response.status_code == 200:
@@ -143,8 +143,10 @@ def send_adif(url: str, api_key: str, adif: str, station_id: str):
     try:
         endpoint = _endpoint(url, WL_API_LOG)
 
+        # Without a timeout a stalled Wavelog server blocks the QSO log
+        # call forever while holding the log lock.
         response = http.post(
-            endpoint, json=adif_payload, headers=headers)
+            endpoint, json=adif_payload, headers=headers, timeout=(5, 20))
 
         # Check if the request was successful.
         # Create resource response 201
